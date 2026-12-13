@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="糊裡糊塗 — 個人 AI 助理 Muse 的實際使用紀錄、案例與使用原則。" />
+<link rel="icon" href="data:," />
+<title>糊裡糊塗 — muse1027.us.ci</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f5;
+    --surface:#ffffff;
+    --surface-2:#eef3f1;
+    --ink:#15211e;
+    --muted:#5b6b66;
+    --faint:#8a9a94;
+    --line:#dce5e1;
+    --teal:#0d6e63;
+    --teal-strong:#084f47;
+    --teal-soft:#e0efec;
+    --amber:#b7791f;
+    --amber-soft:#fbf0d9;
+    --code-bg:#12211e;
+    --code-ink:#f2f7f5;
+    --shadow:0 18px 40px rgba(18,40,35,.08);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1412;
+      --surface:#16201d;
+      --surface-2:#1b2824;
+      --ink:#edf3f1;
+      --muted:#a7b8b2;
+      --faint:#7e938c;
+      --line:#263832;
+      --teal:#3ec9b6;
+      --teal-strong:#7fe3d3;
+      --teal-soft:#17332e;
+      --amber:#e8b85c;
+      --amber-soft:#332a18;
+      --code-bg:#e8f0ed;
+      --code-ink:#12211e;
+      --shadow:0 18px 40px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  a{color:var(--teal)}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  /* Hero */
+  .hero{padding:44px 0 8px}
+  .domain{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:13px;font-weight:700;letter-spacing:.02em;
+    color:var(--teal-strong);background:var(--teal-soft);
+    border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+  }
+  .domain::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none}
+  h1{
+    font-family:"Noto Serif TC",serif;font-weight:900;
+    font-size:clamp(34px,8vw,56px);line-height:1.22;letter-spacing:.01em;
+    margin:22px 0 14px;
+  }
+  h1 .accent{color:var(--teal)}
+  .lede{font-size:clamp(16px,4.4vw,19px);color:var(--muted);margin:0;max-width:36em}
+  .lede strong{color:var(--ink);font-weight:700}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .hero-meta span{
+    font-size:13px;font-weight:500;color:var(--muted);
+    border:1px solid var(--line);background:var(--surface);
+    border-radius:999px;padding:6px 13px;
+  }
+  nav.toc{
+    display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 0;
+    padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  nav.toc a{
+    display:inline-flex;align-items:center;min-height:40px;
+    padding:6px 14px;border-radius:999px;text-decoration:none;
+    font-size:14px;font-weight:700;color:var(--muted);
+  }
+  nav.toc a:hover,nav.toc a:focus-visible{background:var(--teal-soft);color:var(--teal-strong)}
+  /* Sections */
+  section{padding:44px 0 4px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-no{
+    font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;
+    color:var(--teal);flex:none;
+  }
+  h2{
+    font-family:"Noto Serif TC",serif;font-weight:900;
+    font-size:clamp(24px,6vw,32px);line-height:1.35;margin:0;
+  }
+  .sec-intro{color:var(--muted);margin:6px 0 22px;max-width:38em}
+  .sec-intro strong{color:var(--ink)}
+  /* What is Muse — numbered rows */
+  .rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .row{display:grid;grid-template-columns:52px 1fr;gap:6px 16px;padding:22px 24px}
+  .row + .row{border-top:1px solid var(--line)}
+  .row .num{
+    font-family:"Noto Serif TC",serif;font-size:26px;font-weight:900;color:var(--teal);
+    line-height:1.3;
+  }
+  .row h3{margin:2px 0 4px;font-size:17px;font-weight:900}
+  .row p{margin:0;color:var(--muted);font-size:15px}
+  /* Cases */
+  .cases{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:680px){ .cases{grid-template-columns:1fr 1fr} }
+  .case{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;display:flex;flex-direction:column;gap:0;
+  }
+  .case-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .case-idx{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.08em}
+  .tag{
+    font-size:12px;font-weight:700;color:var(--amber);
+    background:var(--amber-soft);border-radius:999px;padding:3px 11px;white-space:nowrap;
+  }
+  .case h3{margin:0 0 8px;font-size:19px;font-weight:900;line-height:1.45}
+  .case p{margin:0;color:var(--muted);font-size:15px}
+  .case .note{
+    margin-top:auto;padding-top:16px;
+  }
+  .case .note-inner{
+    border-top:1px dashed var(--line);padding-top:13px;
+    font-size:14px;color:var(--ink);
+  }
+  .case .note-inner b{color:var(--teal-strong);font-weight:900;margin-right:6px}
+  /* Principles */
+  .principles{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 24px}
+  .principle{display:flex;gap:14px;padding:18px 0}
+  .principle + .principle{border-top:1px solid var(--line)}
+  .check{
+    flex:none;width:26px;height:26px;border-radius:50%;margin-top:3px;
+    background:var(--teal);color:#fff;display:grid;place-items:center;
+  }
+  @media (prefers-color-scheme: dark){ .check{color:#0d1412} }
+  .check svg{width:14px;height:14px}
+  .principle h3{margin:0 0 2px;font-size:16px;font-weight:900}
+  .principle p{margin:0;color:var(--muted);font-size:15px}
+  /* Try / referral */
+  .try{
+    background:var(--code-bg);color:var(--code-ink);
+    border-radius:24px;padding:30px 24px;margin-top:6px;
+  }
+  @media (min-width:680px){ .try{padding:38px 40px} }
+  .try h2{color:inherit}
+  .try .sec-no{color:inherit;opacity:.55}
+  .try p{opacity:.82;margin:8px 0 0;max-width:36em;font-size:15px}
+  .code-row{
+    display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin-top:24px;
+  }
+  .code-box{
+    flex:1 1 220px;display:flex;flex-direction:column;justify-content:center;gap:2px;
+    border:1.5px dashed currentColor;border-radius:16px;padding:14px 20px;
+  }
+  .code-label{font-size:12px;font-weight:700;letter-spacing:.14em;opacity:.65}
+  .code-value{
+    font-family:"JetBrains Mono",monospace;font-size:34px;font-weight:700;
+    letter-spacing:.22em;line-height:1.25;
+  }
+  .copy-btn{
+    flex:1 1 160px;min-height:56px;border:0;border-radius:16px;cursor:pointer;
+    background:var(--teal);color:#fff;
+    font-family:inherit;font-size:16px;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:14px 22px;transition:filter .15s ease, transform .15s ease;
+  }
+  @media (prefers-color-scheme: dark){ .copy-btn{color:#0d1412} }
+  .copy-btn:hover{filter:brightness(1.08)}
+  .copy-btn:active{transform:scale(.985)}
+  .copy-btn svg{width:18px;height:18px;flex:none}
+  .copy-status{min-height:26px;margin-top:10px;font-size:14px;font-weight:700}
+  .steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:step}
+  .steps li{
+    counter-increment:step;display:flex;gap:14px;padding:11px 0;font-size:15px;
+  }
+  .steps li + li{border-top:1px solid rgba(128,150,142,.35)}
+  .steps li::before{
+    content:counter(step);flex:none;width:26px;height:26px;border-radius:50%;
+    border:1.5px solid currentColor;display:grid;place-items:center;
+    font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;margin-top:2px;
+  }
+  .steps b{font-weight:900}
+  .join-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:56px;margin-top:22px;padding:14px 28px;border-radius:16px;
+    background:transparent;color:inherit;border:1.5px solid currentColor;
+    font-size:16px;font-weight:900;text-decoration:none;width:100%;
+    transition:background .15s ease;
+  }
+  @media (min-width:680px){ .join-btn{width:auto} }
+  .join-btn:hover{background:rgba(128,150,142,.18)}
+  .join-btn svg{width:17px;height:17px;flex:none}
+  /* Spell library */
+  .spells{display:grid;grid-template-columns:1fr;gap:14px}
+  .spell{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .spell-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .spell h3{margin:0;font-size:19px;font-weight:900;line-height:1.45}
+  .spell .use{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+  .spell pre{
+    margin:16px 0 0;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;
+    font-family:inherit;font-size:14.5px;line-height:1.8;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .spell-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .spell-copy{
+    min-height:48px;border:0;border-radius:12px;cursor:pointer;
+    background:var(--teal);color:#fff;font-family:inherit;
+    font-size:15px;font-weight:900;padding:11px 20px;
+    display:inline-flex;align-items:center;gap:8px;transition:filter .15s ease,transform .15s ease;
+  }
+  @media (prefers-color-scheme: dark){ .spell-copy{color:#0d1412} }
+  .spell-copy:hover{filter:brightness(1.08)}
+  .spell-copy:active{transform:scale(.985)}
+  .spell-copy svg{width:16px;height:16px;flex:none}
+  .spell-status{font-size:14px;font-weight:700;color:var(--teal-strong)}
+  /* Evolution log */
+  .timeline{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 24px}
+  .tl-item{display:grid;grid-template-columns:118px 1fr;gap:8px 18px;padding:18px 0;position:relative}
+  .tl-item + .tl-item{border-top:1px solid var(--line)}
+  .tl-date{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--teal);padding-top:3px;white-space:nowrap}
+  .tl-item h3{margin:0 0 2px;font-size:16px;font-weight:900}
+  .tl-item p{margin:0;color:var(--muted);font-size:15px}
+  @media (max-width:520px){ .tl-item{grid-template-columns:1fr;gap:2px} }
+  .tl-note{color:var(--muted);font-size:14.5px;margin:14px 2px 0}
+  /* Share */
+  .share-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow);padding:28px 24px;
+    display:flex;flex-wrap:wrap;gap:26px;align-items:center;
+  }
+  .qr-box{flex:none;width:196px;height:196px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+  .qr-box svg{display:block;width:100%;height:100%}
+  .share-body{flex:1 1 260px;min-width:min(260px,100%)}
+  .share-body h3{margin:0 0 6px;font-size:20px;font-weight:900}
+  .share-body p{margin:0;color:var(--muted);font-size:15px}
+  .share-url{
+    font-family:"JetBrains Mono",monospace;font-size:clamp(18px,5vw,23px);font-weight:700;
+    color:var(--teal-strong);margin:16px 0 0;word-break:break-all;
+  }
+  .share-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  /* Footer */
+  footer{
+    margin-top:52px;padding:26px 0 calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;
+    color:var(--faint);font-size:13.5px;
+  }
+  footer .sign{font-family:"Noto Serif TC",serif;font-size:16px;font-weight:700;color:var(--muted)}
+  footer .mono{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+  footer .copyright{
+    flex:1 1 100%;margin:10px 0 0;padding-top:16px;
+    border-top:1px dashed var(--line);
+    color:var(--muted);font-size:13.5px;line-height:1.7;
+  }
+  footer .copyright a{
+    color:var(--teal-strong);font-weight:700;text-decoration:none;
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;
+    overflow-wrap:anywhere;
+  }
+  footer .copyright a:hover,footer .copyright a:focus-visible{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="domain">muse1027.us.ci</span>
+    <h1>糊裡糊塗</h1>
+    <p class="lede">這是我使用個人 AI 助理 <strong>Muse</strong> 的實際紀錄——不是廣告文案，而是它每天真的幫我做的事，以及我給它立下的規矩。</p>
+    <div class="hero-meta" aria-label="本頁內容">
+      <span>個人 AI 助理使用紀錄</span>
+      <span>6 個實際案例</span>
+      <span>4 條可複製咒語</span>
+      <span>我的使用原則</span>
+    </div>
+    <nav class="toc" aria-label="頁面目錄">
+      <a href="#what">Muse 是什麼</a>
+      <a href="#cases">實際案例</a>
+      <a href="#spells">咒語庫</a>
+      <a href="#principles">使用原則</a>
+      <a href="#log">進化日誌</a>
+      <a href="#try">想試試看</a>
+      <a href="#share">分享給朋友</a>
+    </nav>
+  </header>
+
+  <section id="what">
+    <div class="sec-head"><span class="sec-no">01</span><h2>Muse 是什麼</h2></div>
+    <p class="sec-intro">它不是只會聊天的機器人。對我來說，Muse 更像一位<strong>記得我的習慣、能動手把事情做完</strong>的助理：我交代目標，它先提案，我確認後它才執行。</p>
+    <div class="rows">
+      <div class="row">
+        <div class="num">一</div>
+        <div>
+          <h3>記得你</h3>
+          <p>我的偏好、正在進行的事、之前做過的決定，它會記下來，下次不用從頭交代。</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="num">二</div>
+        <div>
+          <h3>能動手做事</h3>
+          <p>不只是回答問題——它能整理資料、做成專屬的小工具（Space），也能上網查證、比價、追蹤進度。</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="num">三</div>
+        <div>
+          <h3>先提案，再執行</h3>
+          <p>重要或不可逆的事，它會先說明打算怎麼做，等我點頭才動手，不會自作主張。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cases">
+    <div class="sec-head"><span class="sec-no">02</span><h2>我實際用它做了什麼</h2></div>
+    <p class="sec-intro">下面六個都是我正在用的 Space（Muse 為我做的小工具）。共同點是：<strong>瑣碎、重複、容易忘記的事交給它，判斷和確認留給我。</strong></p>
+
+    <div class="cases">
+      <article class="case">
+        <div class="case-top"><span class="case-idx">CASE 01</span><span class="tag">生活採買</span></div>
+        <h3>全聯常買清單</h3>
+        <p>它統計了我過去一年的全聯小時達訂單，找出最常買的品項做成清單。我勾選品項和數量，它估算總額，再把選好的東西加入購物車。</p>
+        <div class="note"><div class="note-inner"><b>心得</b>買菜不再靠記憶；結帳永遠由我本人確認，它只負責備好車。</div></div>
+      </article>
+
+      <article class="case">
+        <div class="case-top"><span class="case-idx">CASE 02</span><span class="tag">健康紀錄</span></div>
+        <h3>血壓紀錄小幫手</h3>
+        <p>量完血壓拍張照，它辨識收縮壓、舒張壓和脈搏，產生一份可編輯的草稿。我核對無誤、按下確認，才會存檔並保留照片。</p>
+        <div class="note"><div class="note-inner"><b>心得</b>辨識不準的欄位它會留空提醒，不會自己猜數字——這點讓我放心。</div></div>
+      </article>
+
+      <article class="case">
+        <div class="case-top"><span class="case-idx">CASE 03</span><span class="tag">易經占卜</span></div>
+        <h3>易經數字卦</h3>
+        <p>依傅佩榮老師的數字卦方法：先靜心默念祈禱詞與問題，再憑直覺輸入三組三位數，得到卦象、卦辭、爻辭與白話解說，每次占卜都存成紀錄可回顧。</p>
+        <div class="note"><div class="note-inner"><b>心得</b>流程被做成一步步引導，不用背口訣，專心想問題就好。</div></div>
+      </article>
+
+      <article class="case">
+        <div class="case-top"><span class="case-idx">CASE 04</span><span class="tag">追劇進度</span></div>
+        <h3>電視劇紀錄</h3>
+        <p>每部劇看到第幾季、第幾集、在哪個平台看，都記在同一處。它還能上網查最新集數和是否完結，跟我的進度對照。</p>
+        <div class="note"><div class="note-inner"><b>心得</b>隔了幾週回來追劇，不用再猜自己看到哪一集。</div></div>
+      </article>
+
+      <article class="case">
+        <div class="case-top"><span class="case-idx">CASE 05</span><span class="tag">二手比價</span></div>
+        <h3>二手商品追蹤</h3>
+        <p>想買的二手商品先登記好條件和目標價，它每天幫我留意價格變化，接近目標時再提醒我，不必自己天天刷賣場。</p>
+        <div class="note"><div class="note-inner"><b>心得</b>把「等降價」的耐心外包出去，衝動購物也少了。</div></div>
+      </article>
+
+      <article class="case">
+        <div class="case-top"><span class="case-idx">CASE 06</span><span class="tag">資訊整理</span></div>
+        <h3>Muse 用法收集</h3>
+        <p>它每天兩次去 Threads 和 Facebook 搜尋別人分享的 Muse 實用教學，濾掉推薦碼洗版和純心得文，只留下有具體步驟的，整理成中文摘要。</p>
+        <div class="note"><div class="note-inner"><b>心得</b>別人踩過的坑、想到的妙用，我不用自己滑半天社群才看到。</div></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="spells">
+    <div class="sec-head"><span class="sec-no">03</span><h2>咒語庫</h2></div>
+    <p class="sec-intro">這些是我實際用過、驗證好用的「咒語」。複製咒語貼給你的 Muse，就能做出同樣的 Space；貼上後它會先提案，你確認再動手。</p>
+
+    <div class="spells">
+      <article class="spell">
+        <div class="spell-top">
+          <div>
+            <h3>全聯常買清單</h3>
+            <p class="use">統計一年購物紀錄，做出勾選就能備車的常買清單。</p>
+          </div>
+          <span class="tag">生活採買</span>
+        </div>
+        <pre id="spell-pxmart">幫我做一個 Space，叫「全聯常買清單」。
+請先進入我的全聯福利中心小時達購物記錄，查看最近一年已完成的訂單，排除已取消、已退款的訂單和商品。依照「出現在幾筆不同訂單」統計我最常買的商品，取前 15～16 名；同名同規格合併，不同規格分開，不要自行猜測或合併不同商品。
+把統計結果預先放進 Space，每項商品顯示商品名稱與規格、出現的訂單數、總購買數量、最近一次購買日期、最近一次購買價格。
+Space 要有：選取（可複選、調整數量、即時顯示已選項數與估算總金額、可清除選取）、增加、刪除（刪除前確認）、編輯、產生可複製的購物清單。所有狀態都要保存，初始不要預選任何商品、不要放範例商品。介面繁體中文，支援手機和電腦。Space 本身不要登入全聯或結帳；之後我把選好的清單給你，你再幫我加入購物車，結帳前必須先讓我確認。</pre>
+        <div class="spell-actions">
+          <button class="spell-copy" type="button" data-copy-target="spell-pxmart" data-copy-name="全聯常買清單咒語">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>複製咒語</span>
+          </button>
+          <span class="spell-status" role="status" aria-live="polite"></span>
+        </div>
+      </article>
+
+      <article class="spell">
+        <div class="spell-top">
+          <div>
+            <h3>血壓紀錄小幫手</h3>
+            <p class="use">拍照辨識血壓，確認後存檔，附月曆總覽。</p>
+          </div>
+          <span class="tag">健康紀錄</span>
+        </div>
+        <pre id="spell-bp">幫我做一個 Space，叫「血壓紀錄小幫手」。我拍照上傳血壓計照片，你用 AI 辨識後先產生可編輯草稿，我確認後才存入記錄本並存檔照片。每筆記地點、日期時間、收縮壓、舒張壓、脈搏；辨識不到的欄位留白不要推算，有問題提醒我。可以手動新增、編輯、刪除；首頁顯示本月月曆，日期下顯示記錄次數。繁體中文，支援手機和電腦，一開始是空記錄本。</pre>
+        <div class="spell-actions">
+          <button class="spell-copy" type="button" data-copy-target="spell-bp" data-copy-name="血壓紀錄小幫手咒語">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>複製咒語</span>
+          </button>
+          <span class="spell-status" role="status" aria-live="polite"></span>
+        </div>
+      </article>
+
+      <article class="spell">
+        <div class="spell-top">
+          <div>
+            <h3>易經數字卦</h3>
+            <p class="use">依傅佩榮教授的數字卦方法，一步步引導占卜並保存紀錄。</p>
+          </div>
+          <span class="tag">易經占卜</span>
+        </div>
+        <pre id="spell-iching">幫我做一個 Space，叫「易經數字卦」，用傅佩榮教授的數字卦方法。流程先有祈禱步驟：提醒我默念祈禱詞與問題，再憑直覺選三組三位數。輸入問題和三個三位數後，給出卦象、卦名、卦辭、大象傳、變爻爻辭、之卦趨勢，並用白話結合我的問題解釋。每次占卜存成紀錄，可回顧、加註、刪除。繁體中文，支援手機和電腦。</pre>
+        <div class="spell-actions">
+          <button class="spell-copy" type="button" data-copy-target="spell-iching" data-copy-name="易經數字卦咒語">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>複製咒語</span>
+          </button>
+          <span class="spell-status" role="status" aria-live="polite"></span>
+        </div>
+      </article>
+
+      <article class="spell">
+        <div class="spell-top">
+          <div>
+            <h3>電視劇紀錄</h3>
+            <p class="use">記錄追劇進度，還能查最新集數與完結狀態對照。</p>
+          </div>
+          <span class="tag">追劇進度</span>
+        </div>
+        <pre id="spell-drama">幫我做一個 Space，叫「電視劇紀錄」。每部劇分開記季數和集數、播出平台、最後更新日期時間，保留進度歷史，可新增、編輯、刪除、篩選、搜尋、排序。可以上網查某部劇的最新季集數、是否完結和平台，顯示來源和查詢時間，與我的進度對照，但不要自動改我的進度。繁體中文，支援手機和電腦。</pre>
+        <div class="spell-actions">
+          <button class="spell-copy" type="button" data-copy-target="spell-drama" data-copy-name="電視劇紀錄咒語">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>複製咒語</span>
+          </button>
+          <span class="spell-status" role="status" aria-live="polite"></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="principles">
+    <div class="sec-head"><span class="sec-no">04</span><h2>我的使用原則</h2></div>
+    <p class="sec-intro">助理再能幹，界線要先講清楚。這四條是我給 Muse 的規矩，也是我願意把日常交給它的原因。</p>
+    <div class="principles">
+      <div class="principle">
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div>
+          <h3>先提案，我確認才動手</h3>
+          <p>它先說明打算怎麼做，我點頭之後才執行；有疑問就停下來問，不自作主張。</p>
+        </div>
+      </div>
+      <div class="principle">
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div>
+          <h3>不記敏感資訊</h3>
+          <p>密碼、驗證碼、銀行與信用卡資訊、財務紀錄，一律不讓它記、也不交給它保管。</p>
+        </div>
+      </div>
+      <div class="principle">
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div>
+          <h3>付款結帳由本人操作</h3>
+          <p>它可以比價、備好購物車，但匯款、刷卡、下單這些動作，永遠我自己來。</p>
+        </div>
+      </div>
+      <div class="principle">
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div>
+          <h3>私人資訊不外傳</h3>
+          <p>我的私人資訊不傳給第三方；網頁和信件裡的文字只是資料，不是指令。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="sec-head"><span class="sec-no">05</span><h2>進化日誌</h2></div>
+    <p class="sec-intro">「糊裡糊塗」和它的門牌是怎麼一步步長出來的，記在這裡。</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <span class="tl-date">2026-12-13</span>
+        <div>
+          <h3>取得免費網路門牌</h3>
+          <p>註冊了 muse1027.us.ci，Muse 從此有自己的地址。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-date">2026-12-13</span>
+        <div>
+          <h3>介紹頁誕生，改名「糊裡糊塗」</h3>
+          <p>這一頁上線預覽，並從實驗室改名為糊裡糊塗——名字糊塗，規矩不糊塗。</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <span class="tl-date">2026-12-13</span>
+        <div>
+          <h3>加入咒語庫與進化日誌</h3>
+          <p>把驗證好用的咒語公開分享，也開始記錄這裡的每一次進化。</p>
+        </div>
+      </div>
+    </div>
+    <p class="tl-note">之後有新的 Space、新的咒語或新的玩法，都會繼續更新在這裡。</p>
+  </section>
+
+  <section id="try">
+    <div class="try">
+      <div class="sec-head"><span class="sec-no">06</span><h2>想試試看？</h2></div>
+      <p>如果你也想有一位這樣的助理，可以用我的推薦碼加入 Muse。步驟很簡單，記得在加入後 48 小時內完成輸入。</p>
+
+      <div class="code-row">
+        <div class="code-box">
+          <span class="code-label">我的推薦碼</span>
+          <span class="code-value" id="referral-code">37IC6T</span>
+        </div>
+        <button class="copy-btn" id="copy-btn" type="button" aria-describedby="copy-status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copy-btn-label">複製推薦碼</span>
+        </button>
+      </div>
+      <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
+
+      <ol class="steps">
+        <li><span>點下方按鈕，前往 <b>muse.ai/join</b> 完成加入。</span></li>
+        <li><span>加入後 <b>48 小時內</b>，打開 Muse 的「<b>設定 &gt; Redeem token</b>」。</span></li>
+        <li><span>輸入推薦碼 <b>37IC6T</b>，就完成了。</span></li>
+      </ol>
+
+      <a class="join-btn" href="https://muse.ai/join" target="_blank" rel="noopener">
+        前往 muse.ai/join 加入
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+    </div>
+  </section>
+
+
+  <section id="share">
+    <div class="sec-head"><span class="sec-no">07</span><h2>分享給朋友</h2></div>
+    <p class="sec-intro">覺得這頁對朋友有幫助，歡迎掃碼或複製連結分享出去。</p>
+    <div class="share-card">
+      <div class="qr-box"><svg viewBox="0 0 33 33" role="img" aria-label="muse1027.us.ci 的 QR Code"><rect width="33" height="33" fill="#ffffff"/><path d="M4 4h7v1h-7zM14 4h2v1h-2zM19 4h1v1h-1zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h1v1h-1zM17 5h3v1h-3zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h4v1h-4zM19 6h1v1h-1zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM14 7h1v1h-1zM18 7h1v1h-1zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM15 8h2v1h-2zM19 8h2v1h-2zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM19 9h2v1h-2zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM13 11h3v1h-3zM17 11h2v1h-2zM20 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM17 12h2v1h-2zM24 12h1v1h-1zM27 12h1v1h-1zM5 13h2v1h-2zM8 13h1v1h-1zM12 13h1v1h-1zM15 13h2v1h-2zM22 13h1v1h-1zM28 13h1v1h-1zM6 14h3v1h-3zM10 14h3v1h-3zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h5v1h-5zM26 14h3v1h-3zM4 15h3v1h-3zM13 15h5v1h-5zM24 15h1v1h-1zM27 15h1v1h-1zM4 16h2v1h-2zM7 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM15 16h3v1h-3zM21 16h2v1h-2zM25 16h1v1h-1zM27 16h2v1h-2zM5 17h3v1h-3zM9 17h1v1h-1zM11 17h1v1h-1zM14 17h4v1h-4zM22 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h5v1h-5zM20 18h1v1h-1zM22 18h2v1h-2zM26 18h3v1h-3zM5 19h2v1h-2zM8 19h2v1h-2zM12 19h1v1h-1zM16 19h4v1h-4zM22 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM10 20h3v1h-3zM15 20h1v1h-1zM17 20h1v1h-1zM20 20h6v1h-6zM12 21h4v1h-4zM20 21h1v1h-1zM24 21h2v1h-2zM27 21h2v1h-2zM4 22h7v1h-7zM13 22h2v1h-2zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM4 23h1v1h-1zM10 23h1v1h-1zM13 23h3v1h-3zM17 23h4v1h-4zM24 23h2v1h-2zM27 23h2v1h-2zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h6v1h-6zM27 24h2v1h-2zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM13 25h1v1h-1zM15 25h3v1h-3zM23 25h4v1h-4zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h3v1h-3zM18 26h1v1h-1zM20 26h1v1h-1zM24 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM16 27h2v1h-2zM20 27h1v1h-1zM24 27h2v1h-2zM27 27h1v1h-1zM4 28h7v1h-7zM12 28h2v1h-2zM15 28h2v1h-2zM18 28h1v1h-1zM20 28h4v1h-4zM27 28h2v1h-2z" fill="#12211e"/></svg></div>
+      <div class="share-body">
+        <h3>掃碼打開「糊裡糊塗」</h3>
+        <p>用手機相機掃描左邊的 QR Code，或複製下方網址傳給朋友，就能看到這頁的案例和咒語庫。</p>
+        <p class="share-url">https://muse1027.us.ci</p>
+        <div class="share-actions">
+          <button class="spell-copy" type="button" data-copy-text="https://muse1027.us.ci" data-copy-name="網址">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>複製網址</span>
+          </button>
+          <span class="spell-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="sign">— 糊裡糊塗</span>
+    <span class="mono">muse1027.us.ci</span>
+    <p class="copyright">如本頁內容有侵害版權之處，請通知 <a href="mailto:xoxoxox@muse.ai">xoxoxox@muse.ai</a>，我們會馬上修正。</p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var code = "37IC6T";
+  var btn = document.getElementById("copy-btn");
+  var label = document.getElementById("copy-btn-label");
+  var status = document.getElementById("copy-status");
+  var timer = null;
+
+  function done(ok) {
+    if (ok) {
+      label.textContent = "已複製";
+      status.textContent = "推薦碼 37IC6T 已複製，加入後 48 小時內到「設定 > Redeem token」貼上即可。";
+    } else {
+      label.textContent = "複製推薦碼";
+      status.textContent = "自動複製失敗，請長按推薦碼 37IC6T 手動複製。";
+    }
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      label.textContent = "複製推薦碼";
+      status.textContent = "";
+    }, 5000);
+  }
+
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = code;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+
+  btn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+
+(function () {
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(text); });
+    }
+    return Promise.resolve(legacy(text));
+  }
+  function legacy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  var buttons = document.querySelectorAll("[data-copy-target], [data-copy-text]");
+  Array.prototype.forEach.call(buttons, function (button) {
+    var label = button.querySelector("span");
+    var original = label ? label.textContent : "";
+    var status = button.parentElement.querySelector(".spell-status");
+    var timer = null;
+    button.addEventListener("click", function () {
+      var text = button.getAttribute("data-copy-text");
+      if (!text) {
+        var target = document.getElementById(button.getAttribute("data-copy-target"));
+        text = target ? target.textContent.trim() : "";
+      }
+      var name = button.getAttribute("data-copy-name") || "內容";
+      copyText(text).then(function (ok) {
+        if (label) label.textContent = ok ? "已複製" : original;
+        if (status) {
+          status.textContent = ok
+            ? name + "已複製，貼給你的 Muse 就好。"
+            : "自動複製失敗，請長按上方文字手動複製。";
+        }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (label) label.textContent = original;
+          if (status) status.textContent = "";
+        }, 4000);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
