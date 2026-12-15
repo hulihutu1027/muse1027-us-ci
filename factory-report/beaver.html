@@ -53,6 +53,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 </div>
 <div id="list"></div>
 <button class="submit" id="send" type="button">送出今日回報</button>
+<button class="submit" id="sendmail" type="button" style="background:#546e7a">用郵件 App 送出</button>
 <div class="msg" id="result"></div>
 </div>
 <script>
@@ -130,7 +131,8 @@ const btn=document.getElementById('send');
 btn.disabled=true;btn.textContent='送出中…';
 result.className='msg';result.textContent='';
 try{
-const resp=await fetch('https://formsubmit.co/ajax/melvin.luo888@gmail.com',{
+const ctrl=new AbortController();setTimeout(function(){ctrl.abort();},12000);
+const resp=await fetch('https://formsubmit.co/ajax/melvin.luo888@gmail.com',{signal:ctrl.signal,
 method:'POST',
 headers:{'Content-Type':'application/json','Accept':'application/json'},
 body:JSON.stringify({
@@ -161,6 +163,28 @@ result.className='msg err';
 result.innerHTML='送出失敗。請改用郵件送出：<a href="mailto:melvin.luo888@gmail.com?subject='+encodeURIComponent('生產狀態回報-'+FACTORY+'-'+date)+'&body='+encodeURIComponent(lines.join('\n'))+'">按此開啟郵件 App 送出回報</a>';
 btn.disabled=false;btn.textContent='送出今日回報';
 }
+};
+
+document.getElementById('sendmail').onclick=function(){
+const reporter=document.getElementById('reporter').value.trim();
+const date=document.getElementById('date').value||today;
+const result=document.getElementById('result');
+if(!reporter){result.className='msg err';result.textContent='請先填寫填報人姓名。';document.getElementById('reporter').focus();return;}
+const lines=['工廠：'+FACTORY,'日期：'+date,'填報人：'+reporter,''];
+GROUPS.forEach(function(g){
+lines.push('【'+g[0]+'】');
+if(!g[1].length)lines.push('（無）');
+g[1].forEach(function(item,idx){
+const id=g[0]+'-'+idx;
+lines.push(item[0]+'（'+item[1]+'）');
+lines.push('　狀態：'+((sel[id]&&sel[id].length)?STATUS.filter(function(s){return sel[id].indexOf(s)>=0;}).join('、'):'未填'));
+if(notes[id]&&notes[id].trim())lines.push('　狀況：'+notes[id].trim());
+lines.push('　維修中數量：'+((repairs[id]&&repairs[id].trim())?repairs[id].trim():'未填'));
+if(plans[id]&&plans[id].trim())lines.push('　次日計畫：'+plans[id].trim());
+});
+lines.push('');
+});
+window.location.href='mailto:melvin.luo888@gmail.com?subject='+encodeURIComponent('生產狀態回報-'+FACTORY+'-'+date)+'&body='+encodeURIComponent(lines.join('\n'));
 };
 </script>
 </body>
