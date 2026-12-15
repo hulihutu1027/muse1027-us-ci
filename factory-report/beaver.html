@@ -153,12 +153,12 @@ result.textContent='系統啟用中，請通知管理員啟用表單後再送出
 btn.disabled=false;btn.textContent='送出今日回報';
 }else{
 result.className='msg err';
-result.textContent='送出失敗，請檢查網路後再試一次。'+(msg?'（'+msg+'）':'');
+result.innerHTML='送出失敗。請改用郵件送出：<a href="mailto:melvin.luo888@gmail.com?subject='+encodeURIComponent('生產狀態回報-'+FACTORY+'-'+date)+'&body='+encodeURIComponent(lines.join('\n'))+'">按此開啟郵件 App 送出回報</a>';
 btn.disabled=false;btn.textContent='送出今日回報';
 }
 }catch(e){
 result.className='msg err';
-result.textContent='送出失敗，請檢查網路後再試一次。';
+result.innerHTML='送出失敗。請改用郵件送出：<a href="mailto:melvin.luo888@gmail.com?subject='+encodeURIComponent('生產狀態回報-'+FACTORY+'-'+date)+'&body='+encodeURIComponent(lines.join('\n'))+'">按此開啟郵件 App 送出回報</a>';
 btn.disabled=false;btn.textContent='送出今日回報';
 }
 };
