@@ -59,6 +59,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 <script>
 const FACTORY="Whale";
 const CODE="7BDZGE";
+const W3KEY="7ee6de3e-ed69-4b7f-981b-4d075d3a5cde";
 const STATUS=["備料中","物料齊全","貼片前燒錄","SMT貼片","插件後焊","貼片後燒錄","主板測試","成品組裝","成品測試","老化測試","老化後測試","成品包裝","品質抽驗","待出貨","已出貨","資料已上傳","生產暫停","異常處理"];
 const GROUPS=[["生產中", [["FU3Ex-205W-K10 (TAAK)", "量產 200"], ["FU3Ex-202 203-K10 (TAAK)", "量產 500套"]]], ["待生產", []]];
 const sel={},notes={},plans={},repairs={};
@@ -132,20 +133,20 @@ btn.disabled=true;btn.textContent='送出中…';
 result.className='msg';result.textContent='';
 try{
 const ctrl=new AbortController();setTimeout(function(){ctrl.abort();},12000);
-const resp=await fetch('https://formsubmit.co/ajax/melvin.luo888@gmail.com',{signal:ctrl.signal,
+const resp=await fetch('https://api.web3forms.com/submit',{
 method:'POST',
 headers:{'Content-Type':'application/json','Accept':'application/json'},
 body:JSON.stringify({
-_subject:'生產狀態回報-'+FACTORY+'-'+date,
-_captcha:'false',
-_template:'basic',
+access_key:W3KEY,
+subject:'生產狀態回報-'+FACTORY+'-'+date,
+from_name:FACTORY+' 生產狀態回報',
 '工廠':FACTORY,'日期':date,'填報人':reporter,
 '回報內容':lines.join('\n')
 })
 });
 const data=await resp.json().catch(function(){return {};});
 const msg=String(data.message||'');
-if(data.success==='true'||data.success===true){
+if(data.success===true){
 result.className='msg ok';
 result.textContent='已送出，謝謝填報。'+date+' '+FACTORY+' 生產狀態回報已寄出。';
 btn.textContent='已送出';

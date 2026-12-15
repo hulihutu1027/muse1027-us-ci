@@ -59,6 +59,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 <script>
 const FACTORY="Beaver";
 const CODE="XQ346H";
+const W3KEY="7ee6de3e-ed69-4b7f-981b-4d075d3a5cde";
 const STATUS=["備料中","物料齊全","貼片前燒錄","SMT貼片","插件後焊","貼片後燒錄","主板測試","成品組裝","成品測試","老化測試","老化後測試","成品包裝","品質抽驗","待出貨","已出貨","資料已上傳","生產暫停","異常處理"];
 const GROUPS=[["生產中", [["EX0101-N583/N584-A20(TAA)", "66批・量產 200・出貨期限 12/28"], ["IPD5100-A20(TAA)", "66批・量產 300・出貨期限 12/28"]]], ["待生產", [["CAM610-NDI-A20(TAA)", "67批・試產 13+2封樣+15備品・出貨期限 1/5"], ["CAM610-NDI-A20(TAA)", "67批・量產 85・出貨期限 2/15"], ["EX0101-N522-L04(TAA)", "49批・試產 10+2封样"], ["EX0101-N801-L00(TAA)", "49批・試產 10+2封样"], ["EX0101-N584-L05(TAA)", "49批・試產 10+2封样"], ["EX0101-N583/N584-A20(TAA)", "68批・量產 200・出貨期限 1/18"], ["FU3Ex-200/201-S10(TAA)", "69批・量產 20+180+100・出貨期限 1/18"], ["EX0101-N584-L05(TAA)", "70批・量產 242+8・出貨期限 1/18"], ["FU3Ex-200/201-S10(TAA)", "71批・量產 200・出貨期限 2/16"], ["EX0101-N562-A21(TAA)", "72批・量產 200・出貨期限 2/16"], ["UDG-G122-A20(TAA)", "73批・試產 48+2封樣・出貨期限 1/28"], ["UDG-G122-A20(TAA)", "73批・量產 150・出貨期限 3/15"], ["EX0101-N805-L00/EX0101-N614-L04(TAA)", "74批・量產 300・出貨期限 3/1"], ["EX0101-N562-A21(TAA)", "75批・量產 300・出貨期限 4/5"], ["EX0101-N605/N606-A20(TAA)", "76批・量產 200・出貨期限 4/5"], ["EX0101-N585-C80(TAA)", "77批・試產 28+2認證+2封樣"], ["EX0101-N585-C80(TAA)", "77批・量產 70"], ["EX0101-N586-C80(TAA)", "77批・試產 28+2認證+2封樣"], ["EX0101-N586-C80(TAA)", "77批・量產 70"], ["FSC640-A20(TAA)", "78批・試產 28+2封樣"], ["FSC640-A20(TAA)", "78批・量產 70"]]]];
 const sel={},notes={},plans={},repairs={};
@@ -132,20 +133,20 @@ btn.disabled=true;btn.textContent='送出中…';
 result.className='msg';result.textContent='';
 try{
 const ctrl=new AbortController();setTimeout(function(){ctrl.abort();},12000);
-const resp=await fetch('https://formsubmit.co/ajax/melvin.luo888@gmail.com',{signal:ctrl.signal,
+const resp=await fetch('https://api.web3forms.com/submit',{
 method:'POST',
 headers:{'Content-Type':'application/json','Accept':'application/json'},
 body:JSON.stringify({
-_subject:'生產狀態回報-'+FACTORY+'-'+date,
-_captcha:'false',
-_template:'basic',
+access_key:W3KEY,
+subject:'生產狀態回報-'+FACTORY+'-'+date,
+from_name:FACTORY+' 生產狀態回報',
 '工廠':FACTORY,'日期':date,'填報人':reporter,
 '回報內容':lines.join('\n')
 })
 });
 const data=await resp.json().catch(function(){return {};});
 const msg=String(data.message||'');
-if(data.success==='true'||data.success===true){
+if(data.success===true){
 result.className='msg ok';
 result.textContent='已送出，謝謝填報。'+date+' '+FACTORY+' 生產狀態回報已寄出。';
 btn.textContent='已送出';
