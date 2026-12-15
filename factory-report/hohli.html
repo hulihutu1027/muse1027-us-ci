@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合家昇 生產狀態回報</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:#f6f5f2;color:#263238;font-size:15px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:4px 0 2px;font-weight:700}
+.sub{color:#607d8b;font-size:13px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #e0ddd6;border-radius:12px;padding:12px;margin:10px 0}
+.grp{font-size:16px;font-weight:700;margin:20px 0 2px;color:#37474f}
+.name{font-weight:700;font-size:15px;word-break:break-all}
+.meta{color:#78909c;font-size:12px;margin-top:1px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.btns button{border:1px solid #cfd8dc;background:#eceff1;color:#263238;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+.btns button.on{background:#2e7d6b;color:#fff;border-color:#2e7d6b;font-weight:700}
+input[type=text],input[type=date],input[type=password]{width:100%;border:1px solid #cfd8dc;border-radius:8px;padding:9px 10px;font-size:15px;font-family:inherit;background:#fff;color:#263238}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.note{margin-top:8px}
+.submit{width:100%;background:#2e7d6b;color:#fff;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:18px}
+.submit:disabled{background:#b0bec5;cursor:default}
+.msg{border-radius:10px;padding:12px;margin-top:14px;font-size:15px;display:none}
+.msg.ok{display:block;background:#e0f2e9;border:1px solid #2e7d6b;color:#1b5e4b}
+.msg.err{display:block;background:#fdecea;border:1px solid #c62828;color:#7f1d1d}
+.empty{color:#78909c;font-size:14px;padding:6px 2px}
+#gate{max-width:360px;margin:60px auto;padding:0 16px}
+</style>
+</head>
+<body>
+<div id="gate">
+<h1>合家昇 生產狀態回報</h1>
+<div class="sub">請輸入存取密碼</div>
+<input type="password" id="pw" autocomplete="current-password" placeholder="存取密碼">
+<button class="submit" id="pwbtn" type="button">進入</button>
+<div class="msg err" id="pwerr">密碼不正確，請再確認。</div>
+</div>
+<div class="wrap" id="main" style="display:none">
+<h1>合家昇 生產狀態回報</h1>
+<div class="sub">每台機種按一個目前狀態（再按一次取消），狀況與次日計畫可不填。填完按最下方送出。</div>
+<div class="card">
+<div class="row">
+<div><label for="reporter">填報人姓名 *</label><input type="text" id="reporter" placeholder="請填姓名"></div>
+<div><label for="date">日期</label><input type="date" id="date"></div>
+</div>
+</div>
+<div id="list"></div>
+<button class="submit" id="send" type="button">送出今日回報</button>
+<div class="msg" id="result"></div>
+</div>
+<script>
+const FACTORY="合家昇";
+const CODE="XQ346H";
+const STATUS=["前燒中","貼片中","後焊中","後燒中","PCB測試","組裝","成品測試","老化","老化後成品測試","包裝","品質抽驗"];
+const GROUPS=[["生產中", [["EX0101-N583/N584-A20(TAA)", "66批・量產 200・出貨期限 12/28"], ["IPD5100-A20(TAA)", "66批・量產 300・出貨期限 12/28"], ["CAM610-NDI-A20(TAA)", "67批・試產 13+2封樣+15備品・出貨期限 1/5"], ["CAM610-NDI-A20(TAA)", "67批・量產 85・出貨期限 2/15"], ["EX0101-N522-L04(TAA)", "49批・試產 10+2封样"], ["EX0101-N801-L00(TAA)", "49批・試產 10+2封样"], ["EX0101-N584-L05(TAA)", "49批・試產 10+2封样"]]], ["待產", [["EX0101-N583/N584-A20(TAA)", "68批・量產 200・出貨期限 1/18"], ["FU3Ex-200/201-S10(TAA)", "69批・量產 20+180+100・出貨期限 1/18"], ["EX0101-N584-L05(TAA)", "70批・量產 242+8・出貨期限 1/18"], ["FU3Ex-200/201-S10(TAA)", "71批・量產 200・出貨期限 2/16"], ["EX0101-N562-A21(TAA)", "72批・量產 200・出貨期限 2/16"], ["UDG-G122-A20(TAA)", "73批・試產 48+2封樣・出貨期限 1/28"], ["UDG-G122-A20(TAA)", "73批・量產 150・出貨期限 3/15"], ["EX0101-N805-L00/EX0101-N614-L04(TAA)", "74批・量產 300・出貨期限 3/1"], ["EX0101-N562-A21(TAA)", "75批・量產 300・出貨期限 4/5"], ["EX0101-N605/N606-A20(TAA)", "76批・量產 200・出貨期限 4/5"], ["EX0101-N585-C80(TAA)", "77批・試產 28+2認證+2封樣"], ["EX0101-N585-C80(TAA)", "77批・量產 70"], ["EX0101-N586-C80(TAA)", "77批・試產 28+2認證+2封樣"], ["EX0101-N586-C80(TAA)", "77批・量產 70"], ["FSC640-A20(TAA)", "78批・試產 28+2封樣"], ["FSC640-A20(TAA)", "78批・量產 70"]]]];
+const sel={},notes={},plans={};
+function unlock(){
+document.getElementById('gate').style.display='none';
+document.getElementById('main').style.display='block';
+}
+if(localStorage.getItem('factory-report-'+FACTORY)===CODE){unlock();}
+document.getElementById('pwbtn').onclick=function(){
+const v=document.getElementById('pw').value.trim().toUpperCase();
+if(v===CODE){localStorage.setItem('factory-report-'+FACTORY,CODE);unlock();}
+else{document.getElementById('pwerr').style.display='block';}
+};
+document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('pwbtn').click();});
+const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+document.getElementById('date').value=today;
+const list=document.getElementById('list');
+GROUPS.forEach(function(g){
+const h=document.createElement('div');h.className='grp';h.textContent=g[0];list.appendChild(h);
+if(!g[1].length){const e=document.createElement('div');e.className='empty';e.textContent='目前無'+g[0]+'機種';list.appendChild(e);}
+g[1].forEach(function(item,idx){
+const id=g[0]+'-'+idx;
+const card=document.createElement('div');card.className='card';
+const nm=document.createElement('div');nm.className='name';nm.textContent=item[0];card.appendChild(nm);
+const mt=document.createElement('div');mt.className='meta';mt.textContent=item[1];card.appendChild(mt);
+const bs=document.createElement('div');bs.className='btns';
+STATUS.forEach(function(s){
+const b=document.createElement('button');b.type='button';b.textContent=s;
+b.onclick=function(){
+sel[id]=(sel[id]===s?'':s);
+Array.prototype.forEach.call(bs.children,function(x){x.className=(x.textContent===sel[id]?'on':'');});
+};
+bs.appendChild(b);
+});
+card.appendChild(bs);
+const n=document.createElement('input');n.type='text';n.className='note';n.placeholder='目前狀況（可不填）';
+n.oninput=function(){notes[id]=n.value;};card.appendChild(n);
+const p=document.createElement('input');p.type='text';p.className='note';p.placeholder='次日計畫（可不填）';
+p.oninput=function(){plans[id]=p.value;};card.appendChild(p);
+list.appendChild(card);
+});
+});
+document.getElementById('send').onclick=async function(){
+const reporter=document.getElementById('reporter').value.trim();
+const date=document.getElementById('date').value||today;
+const result=document.getElementById('result');
+if(!reporter){
+result.className='msg err';result.textContent='請先填寫填報人姓名。';
+document.getElementById('reporter').focus();return;
+}
+const lines=['工廠：'+FACTORY,'日期：'+date,'填報人：'+reporter,''];
+GROUPS.forEach(function(g){
+lines.push('');
+if(!g[1].length)lines.push('（無）');
+g[1].forEach(function(item,idx){
+const id=g[0]+'-'+idx;
+lines.push(item[0]+'（'+item[1]+'）');
+lines.push('　狀態：'+(sel[id]||'未填'));
+if(notes[id]&&notes[id].trim())lines.push('　狀況：'+notes[id].trim());
+if(plans[id]&&plans[id].trim())lines.push('　次日計畫：'+plans[id].trim());
+});
+lines.push('');
+});
+const btn=document.getElementById('send');
+btn.disabled=true;btn.textContent='送出中…';
+result.className='msg';result.textContent='';
+try{
+const resp=await fetch('https://formsubmit.co/ajax/melvin.luo888@gmail.com',{
+method:'POST',
+headers:{'Content-Type':'application/json','Accept':'application/json'},
+body:JSON.stringify({
+_subject:'生產狀態回報-'+FACTORY+'-'+date,
+_captcha:'false',
+_template:'basic',
+'工廠':FACTORY,'日期':date,'填報人':reporter,
+'回報內容':lines.join('\n')
+})
+});
+const data=await resp.json().catch(function(){return {};});
+const msg=String(data.message||'');
+if(data.success==='true'||data.success===true){
+result.className='msg ok';
+result.textContent='已送出，謝謝填報。'+date+' '+FACTORY+' 生產狀態回報已寄出。';
+btn.textContent='已送出';
+}else if(/activ/i.test(msg)){
+result.className='msg err';
+result.textContent='系統啟用中，請通知管理員啟用表單後再送出一次。';
+btn.disabled=false;btn.textContent='送出今日回報';
+}else{
+result.className='msg err';
+result.textContent='送出失敗，請檢查網路後再試一次。'+(msg?'（'+msg+'）':'');
+btn.disabled=false;btn.textContent='送出今日回報';
+}
+}catch(e){
+result.className='msg err';
+result.textContent='送出失敗，請檢查網路後再試一次。';
+btn.disabled=false;btn.textContent='送出今日回報';
+}
+};
+</script>
+</body>
+</html>
