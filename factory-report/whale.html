@@ -48,7 +48,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 <div class="card">
 <div class="row">
 <div><label for="reporter">填報人姓名 *</label><input type="text" id="reporter" placeholder="請填姓名"></div>
-<div><label for="date">日期</label><input type="date" id="date"></div>
+<div><label for="date">日期</label><input type="text" id="date" inputmode="numeric" placeholder="yyyy/mm/dd"></div>
 </div>
 </div>
 <div class="card">
@@ -82,7 +82,7 @@ if(v===CODE){localStorage.setItem('factory-report-'+FACTORY,CODE);unlock();}
 else{document.getElementById('pwerr').style.display='block';}
 };
 document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('pwbtn').click();});
-const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
+const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}).replace(/-/g,'/');
 document.getElementById('date').value=today;
 const list=document.getElementById('list');
 GROUPS.forEach(function(g){
