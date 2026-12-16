@@ -51,6 +51,14 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 <div><label for="date">日期</label><input type="date" id="date"></div>
 </div>
 </div>
+<div class="card">
+<input type="text" id="search" placeholder="搜尋機種">
+<div class="btns" id="gfilters">
+<button type="button" data-g="全部" class="on">全部</button>
+<button type="button" data-g="生產中">生產中</button>
+<button type="button" data-g="待生產">待生產</button>
+</div>
+</div>
 <div id="list"></div>
 <button class="submit" id="send" type="button">送出今日回報</button>
 <button class="submit" id="sendmail" type="button" style="background:#546e7a">用郵件 App 送出</button>
@@ -78,11 +86,11 @@ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
 document.getElementById('date').value=today;
 const list=document.getElementById('list');
 GROUPS.forEach(function(g){
-const h=document.createElement('div');h.className='grp';h.textContent=g[0];list.appendChild(h);
+const h=document.createElement('div');h.className='grp';h.dataset.group=g[0];h.textContent=g[0]+'（'+g[1].length+' 台）';list.appendChild(h);
 if(!g[1].length){const e=document.createElement('div');e.className='empty';e.textContent='目前無'+g[0]+'機種';list.appendChild(e);}
 g[1].forEach(function(item,idx){
 const id=g[0]+'-'+idx;
-const card=document.createElement('div');card.className='card';
+const card=document.createElement('div');card.className='card model';card.dataset.group=g[0];card.dataset.name=item[0].toLowerCase();
 const nm=document.createElement('div');nm.className='name';nm.textContent=item[0];card.appendChild(nm);
 const mt=document.createElement('div');mt.className='meta';mt.textContent=item[1];card.appendChild(mt);
 const bs=document.createElement('div');bs.className='btns';
@@ -105,6 +113,23 @@ const p=document.createElement('input');p.type='text';p.className='note';p.place
 p.oninput=function(){plans[id]=p.value;};card.appendChild(p);
 list.appendChild(card);
 });
+});
+let curGroup='全部';
+function applyFilter(){
+const q=document.getElementById('search').value.trim().toLowerCase();
+document.querySelectorAll('.card.model').forEach(function(c){
+const ok=(curGroup==='全部'||c.dataset.group===curGroup)&&(!q||c.dataset.name.indexOf(q)>=0);
+c.style.display=ok?'':'none';
+});
+document.querySelectorAll('.grp').forEach(function(h){
+h.style.display=(curGroup==='全部'||h.dataset.group===curGroup)?'':'none';
+});
+}
+document.getElementById('search').addEventListener('input',applyFilter);
+document.querySelectorAll('#gfilters button').forEach(function(b){
+const cnt=b.dataset.g==='全部'?GROUPS.reduce(function(a,g){return a+g[1].length;},0):(GROUPS.find(function(g){return g[0]===b.dataset.g;})||[null,[]])[1].length;
+b.textContent=b.dataset.g+' '+cnt;
+b.onclick=function(){curGroup=b.dataset.g;document.querySelectorAll('#gfilters button').forEach(function(x){x.className=x===b?'on':'';});applyFilter();};
 });
 document.getElementById('send').onclick=async function(){
 const reporter=document.getElementById('reporter').value.trim();
