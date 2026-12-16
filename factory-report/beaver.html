@@ -114,6 +114,30 @@ p.oninput=function(){plans[id]=p.value;};card.appendChild(p);
 list.appendChild(card);
 });
 });
+try{
+const saved=JSON.parse(localStorage.getItem('factory-report-state-'+FACTORY)||'null');
+if(saved){
+Object.assign(sel,saved.sel||{});Object.assign(notes,saved.notes||{});
+Object.assign(plans,saved.plans||{});Object.assign(repairs,saved.repairs||{});
+if(saved.reporter)document.getElementById('reporter').value=saved.reporter;
+document.querySelectorAll('.card.model').forEach(function(c,ci){});
+GROUPS.forEach(function(g){g[1].forEach(function(item,idx){
+const id=g[0]+'-'+idx;
+});});
+// re-apply button states and inputs by order
+const cards=document.querySelectorAll('.card.model');let k=0;
+GROUPS.forEach(function(g){g[1].forEach(function(item,idx){
+const id=g[0]+'-'+idx;const card=cards[k++];
+card.querySelectorAll('.btns button').forEach(function(b){
+b.className=((sel[id]||[]).indexOf(b.textContent)>=0?'on':'');
+});
+const ins=card.querySelectorAll('input.note');
+if(ins[0])ins[0].value=notes[id]||'';
+if(ins[1])ins[1].value=repairs[id]||'';
+if(ins[2])ins[2].value=plans[id]||'';
+});});
+}
+}catch(e){}
 let curGroup='全部';
 function applyFilter(){
 const q=document.getElementById('search').value.trim().toLowerCase();
@@ -172,6 +196,7 @@ from_name:FACTORY+' 生產狀態回報',
 const data=await resp.json().catch(function(){return {};});
 const msg=String(data.message||'');
 if(data.success===true){
+try{localStorage.setItem('factory-report-state-'+FACTORY,JSON.stringify({sel:sel,notes:notes,plans:plans,repairs:repairs,reporter:reporter}));}catch(e){}
 result.className='msg ok';
 result.textContent='已送出，謝謝填報。'+date+' '+FACTORY+' 生產狀態回報已寄出。';
 btn.textContent='已送出';
