@@ -93,7 +93,7 @@ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}).repl
 document.getElementById('date').value=today;
 const list=document.getElementById('list');
 GROUPS.forEach(function(g){
-const h=document.createElement('div');h.className='grp';h.dataset.group=g[0];h.textContent=g[0]+'（'+g[1].length+' 台）';list.appendChild(h);
+const h=document.createElement('div');h.className='grp';h.dataset.group=g[0];h.textContent=g[0]+'（'+g[1].length+' 機種）';list.appendChild(h);
 if(!g[1].length){const e=document.createElement('div');e.className='empty';e.textContent='目前無'+g[0]+'機種';list.appendChild(e);}
 g[1].forEach(function(item,idx){
 const id=g[0]+'-'+idx;
@@ -162,7 +162,7 @@ if(which==='overview')renderOverview();
 function renderOverview(){
 const ov=document.getElementById('overview');ov.innerHTML='';
 GROUPS.forEach(function(g){
-const h=document.createElement('h2');h.textContent=g[0]+'（'+g[1].length+' 台）';ov.appendChild(h);
+const h=document.createElement('h2');h.textContent=g[0]+'（'+g[1].length+' 機種）';ov.appendChild(h);
 g[1].forEach(function(item,idx){
 const id=g[0]+'-'+idx;
 const c=document.createElement('div');c.className='card model';c.style.cursor='pointer';
