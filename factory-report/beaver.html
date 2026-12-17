@@ -77,6 +77,7 @@ label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 const FACTORY="Beaver";
 const CODE="XQ346H";
 const W3KEY="7ee6de3e-ed69-4b7f-981b-4d075d3a5cde";
+const COLORS={'備料中':'#607d8b','物料齊全':'#607d8b','貼片前燒錄':'#2e7d6b','SMT貼片':'#2e7d6b','插件後焊':'#2e7d6b','貼片後燒錄':'#2e7d6b','主板測試':'#2e7d6b','成品組裝':'#1565c0','成品測試':'#1565c0','老化測試':'#1565c0','老化後測試':'#1565c0','成品包裝':'#1565c0','品質抽驗':'#6a1b9a','待出貨':'#6a1b9a','已出貨':'#6a1b9a','資料已上傳':'#6a1b9a','生產暫停':'#c62828','異常處理':'#c62828'};
 const STATUS=["備料中","物料齊全","貼片前燒錄","SMT貼片","插件後焊","貼片後燒錄","主板測試","成品組裝","成品測試","老化測試","老化後測試","成品包裝","品質抽驗","待出貨","已出貨","資料已上傳","生產暫停","異常處理"];
 const GROUPS=[["生產中", [["EX0101-N583/N584-A20(TAA)", "66批・量產 200・出貨期限 12/28", ["成品測試"]], ["IPD5100-A20(TAA)", "66批・量產 300・出貨期限 12/28", ["插件後焊", "貼片後燒錄"]], ["CAM610-NDI-A20(TAA)", "67批・試產 13+2封樣+15pcs備品・出貨期限 1/5", ["物料齊全", "貼片前燒錄"]]]], ["待生產", [["CAM610-NDI-A20(TAA)", "67批・量產 85・出貨期限 2/15"], ["EX0101-N522-L04(TAA)", "49批・試產 10+2封样・出貨期限 6/29"], ["EX0101-N801-L00(TAA)", "49批・試產 10+2封样・出貨期限 6/29"], ["EX0101-N584-L05(TAA)", "49批・試產 10+2封样・出貨期限 6/29"], ["EX0101-N583/N584-A20(TAA)", "68批・量產 200・出貨期限 1/18"], ["FU3Ex-200/201-S10(TAA)", "69批・量產 20+180+100・出貨期限 1/18"], ["EX0101-N584-L05(TAA)", "70批・量產 242+8 台試產樣機（第 49 批）・出貨期限 1/18"], ["FU3Ex-200/201-S10(TAA)", "71批・量產 200・出貨期限 2/16"], ["EX0101-N562-A21(TAA)", "72批・量產 200・出貨期限 2/16"], ["UDG-G122-A20(TAA)", "73批・試產 48+2封樣・出貨期限 1/28"], ["UDG-G122-A20(TAA)", "73批・量產 150・出貨期限 3/15"], ["EX0101-N805-L00/EX0101-N614-L04(TAA)", "74批・量產 300・出貨期限 3/1"], ["EX0101-N562-A21(TAA)", "75批・量產 300・出貨期限 4/5"], ["EX0101-N605/N606-A20(TAA)", "76批・量產 200・出貨期限 4/5"], ["EX0101-N585-C80(TAA)", "77批・試產 28+2認證+2封樣・出貨期限 待確認"], ["EX0101-N585-C80(TAA)", "77批・量產 70・出貨期限 待確認"], ["EX0101-N586-C80(TAA)", "77批・試產 28+2認證+2封樣・出貨期限 待確認"], ["EX0101-N586-C80(TAA)", "77批・量產 70・出貨期限 待確認"], ["FSC640-A20(TAA)", "78批・試產 28+2封樣・出貨期限 待確認"], ["FSC640-A20(TAA)", "78批・量產 70・出貨期限 待確認"]]]];
 const sel={},notes={},plans={},repairs={};
@@ -111,12 +112,12 @@ back.onclick=function(){showTab('overview');window.scrollTo({top:0,behavior:'smo
 top.appendChild(back);card.appendChild(top);
 const bs=document.createElement('div');bs.className='btns';
 STATUS.forEach(function(s){
-const b=document.createElement('button');b.type='button';b.textContent=s;if(item[2]&&item[2].indexOf(s)>=0){if(!sel[id])sel[id]=[];sel[id].push(s);b.className='on';}
+const b=document.createElement('button');b.type='button';b.textContent=s;if(item[2]&&item[2].indexOf(s)>=0){if(!sel[id])sel[id]=[];sel[id].push(s);b.className='on';b.style.background=COLORS[s];b.style.borderColor=COLORS[s];}
 b.onclick=function(){
 if(!sel[id])sel[id]=[];
 const i=sel[id].indexOf(s);
 if(i>=0)sel[id].splice(i,1);else sel[id].push(s);
-b.className=(sel[id].indexOf(s)>=0?'on':'');
+const on=sel[id].indexOf(s)>=0;b.className=on?'on':'';b.style.background=on?COLORS[s]:'';b.style.borderColor=on?COLORS[s]:'';
 };
 bs.appendChild(b);
 });
@@ -145,7 +146,7 @@ const cards=document.querySelectorAll('.card.model');let k=0;
 GROUPS.forEach(function(g){g[1].forEach(function(item,idx){
 const id=g[0]+'-'+idx;const card=cards[k++];
 card.querySelectorAll('.btns button').forEach(function(b){
-b.className=((sel[id]||[]).indexOf(b.textContent)>=0?'on':'');
+const on2=(sel[id]||[]).indexOf(b.textContent)>=0;b.className=on2?'on':'';b.style.background=on2?COLORS[b.textContent]:'';b.style.borderColor=on2?COLORS[b.textContent]:'';
 });
 const ins=card.querySelectorAll('input.note');
 if(ins[0])ins[0].value=notes[id]||'';
@@ -169,7 +170,7 @@ g[1].forEach(function(item,idx){
 const id=g[0]+'-'+idx;
 const c=document.createElement('div');c.className='card model';c.style.cursor='pointer';
 const st=(sel[id]||[]);
-c.innerHTML='<div class="mname"></div><div class="meta"></div>'+(st.length?'<div class="btns" style="display:flex;flex-wrap:wrap">'+st.map(function(x){return '<button type="button" class="on" style="pointer-events:none">'+x+'</button>';}).join('')+'</div>':'<div class="meta">尚未開始</div>')+(notes[id]?'<div style="margin-top:6px;font-size:14px">狀況：'+notes[id]+'</div>':'')+(plans[id]?'<div style="margin-top:3px;font-size:14px;color:#607d8b">次日計畫：'+plans[id]+'</div>':'');
+c.innerHTML='<div class="mname"></div><div class="meta"></div>'+(st.length?'<div class="btns" style="display:flex;flex-wrap:wrap">'+st.map(function(x){return '<button type="button" class="on" style="pointer-events:none;background:'+COLORS[x]+';border-color:'+COLORS[x]+'">'+x+'</button>';}).join('')+'</div>':'<div class="meta">尚未開始</div>')+(notes[id]?'<div style="margin-top:6px;font-size:14px">狀況：'+notes[id]+'</div>':'')+(plans[id]?'<div style="margin-top:3px;font-size:14px;color:#607d8b">次日計畫：'+plans[id]+'</div>':'');
 c.querySelector('.mname').textContent=item[0];
 c.querySelector('.meta').textContent=item[1];
 c.onclick=function(){
