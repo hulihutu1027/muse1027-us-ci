@@ -98,8 +98,15 @@ if(!g[1].length){const e=document.createElement('div');e.className='empty';e.tex
 g[1].forEach(function(item,idx){
 const id=g[0]+'-'+idx;
 const card=document.createElement('div');card.className='card model';card.dataset.group=g[0];card.dataset.name=item[0].toLowerCase();
-const nm=document.createElement('div');nm.className='name';nm.textContent=item[0];card.appendChild(nm);
-const mt=document.createElement('div');mt.className='meta';mt.textContent=item[1];card.appendChild(mt);
+const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;gap:8px';
+const left=document.createElement('div');
+const nm=document.createElement('div');nm.className='name';nm.textContent=item[0];left.appendChild(nm);
+const mt=document.createElement('div');mt.className='meta';mt.textContent=item[1];left.appendChild(mt);
+top.appendChild(left);
+const back=document.createElement('button');back.type='button';back.textContent='返回總覽';
+back.style.cssText='flex:none;border:1px solid #2e7d6b;color:#2e7d6b;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer';
+back.onclick=function(){showTab('overview');window.scrollTo({top:0,behavior:'smooth'});};
+top.appendChild(back);card.appendChild(top);
 const bs=document.createElement('div');bs.className='btns';
 STATUS.forEach(function(s){
 const b=document.createElement('button');b.type='button';b.textContent=s;if(item[2]&&item[2].indexOf(s)>=0){if(!sel[id])sel[id]=[];sel[id].push(s);b.className='on';}
